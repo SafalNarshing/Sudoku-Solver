@@ -187,6 +187,75 @@ def build_dlx_grid(matrix, col_names=None):
     return header, columns
 
 
+def build_dlx_grid_direct(n: int, col_names=None):
+    """
+    Builds the Sudoku DLX grid directly from index formulas, without ever
+    materializing the dense (n**3) x (n*n*4) exact-cover matrix.
+
+    build_dlx_grid() over a matrix built by build_exact_cover_matrix()
+    requires allocating and scanning every one of the n**3 * n*n*4 matrix
+    cells (mostly zeros) just to find the ~4 * n**3 actual 1-entries. For
+    n=9 that's 236,196 cells scanned to place 2,916 nodes; for n=16 it's
+    over 16 million. This builds only the real nodes, in O(n**3) time.
+
+    Returns
+    -------
+    header    : ColumnNode
+    columns   : list[ColumnNode]                — n*n*4 column headers, in order
+    row_nodes : dict[int, Node]                  — row_idx -> one representative
+                node in that row (its other 3 nodes are reachable via
+                node.right); lets callers pre-cover forced (given) rows in
+                O(1) instead of scanning every column.
+    """
+    from .exact_cover_matrix import get_constraint_columns
+
+    num_cols = n * n * 4
+    if col_names is None:
+        col_names = [f"c{c}" for c in range(num_cols)]
+
+    header = ColumnNode("h")
+    columns = [ColumnNode(col_names[c]) for c in range(num_cols)]
+
+    tail = header
+    for col_node in columns:
+        col_node.right = header
+        col_node.left = tail
+        tail.right = col_node
+        header.left = col_node
+        tail = col_node
+
+    row_nodes = {}
+    for i in range(n):
+        for j in range(n):
+            for v in range(n):
+                row_idx = i * n * n + j * n + v
+                row_tail = None
+                for col_idx in get_constraint_columns(i, j, v, n):
+                    col_head = columns[col_idx]
+                    node = Node()
+                    node.row_idx = row_idx
+                    node.column = col_head
+
+                    # Vertical link: insert at bottom of column
+                    node.down = col_head
+                    node.up = col_head.up
+                    col_head.up.down = node
+                    col_head.up = node
+                    col_head.size += 1
+
+                    # Horizontal link: append to the right of the row so far
+                    if row_tail is None:
+                        row_tail = node
+                        row_nodes[row_idx] = node
+                    else:
+                        node.right = row_tail
+                        node.left = row_tail.left
+                        row_tail.left.right = node
+                        row_tail.left = node
+
+    return header, columns, row_nodes
+
+
 # ---------------------------------------------------------------------------
 # Verification helpers  (small matrix only — for unit testing)
 # ---------------------------------------------------------------------------

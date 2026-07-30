@@ -1,5 +1,5 @@
-from .exact_cover_matrix import build_exact_cover_matrix, get_forced_rows, decode_row_index
-from .dlx_node import build_dlx_grid
+from .exact_cover_matrix import get_forced_rows, decode_row_index
+from .dlx_node import build_dlx_grid_direct
 from .dlx_solver import DLXSolver
 from .sudoku_utils import empty_board, ProgressRecorder
 
@@ -9,41 +9,26 @@ def solve_sudoku(board, n=None, progress=None):
 
     # Start the progress clock before any setup work, so the recorded
     # timeline matches the wall-clock time callers measure around this whole
-    # function (matrix/grid construction is not free — for n=9 it builds a
-    # dense 729x324 matrix — and used to run before the timer started,
-    # making DLX look far faster on the chart than the reported total time).
+    # function (grid construction is not free), rather than jumping straight
+    # to the first post-setup sample.
     recorder = ProgressRecorder() if progress is not None else None
     if recorder:
         # Anchor the series at (~0ms, given-count) so the chart traces a
-        # continuous path through matrix/grid construction instead of
-        # jumping straight to the first post-setup sample.
+        # continuous path through grid construction instead of jumping
+        # straight to the first post-setup sample.
         given_count = sum(1 for row in board for v in row if v != 0)
         recorder.record(given_count, force=True)
 
-    # Step 1: Build exact cover matrix
-    matrix = build_exact_cover_matrix(n)
+    # Step 1: Build Dancing Links structure directly (no dense matrix)
     forced_rows = get_forced_rows(board, n)
+    root, column_nodes, row_nodes = build_dlx_grid_direct(n)
 
-    # Step 2: Build Dancing Links structure
-    root, column_nodes = build_dlx_grid(matrix)
-
-    # Step 3: Create solver FIRST
+    # Step 2: Create solver FIRST
     solver = DLXSolver(root, progress=progress, recorder=recorder)
 
-    # Step 4: Pre-cover forced rows (given digits)
+    # Step 3: Pre-cover forced rows (given digits)
     for row_idx in forced_rows:
-        # Find the node for this row_idx in any column
-        row_node = None
-        for col in column_nodes:
-            node = col.down
-            while node != col:
-                if node.row_idx == row_idx:
-                    row_node = node
-                    break
-                node = node.down
-            if row_node:
-                break
-
+        row_node = row_nodes.get(row_idx)
         if not row_node:
             raise ValueError(f"Row index {row_idx} not found in DLX structure.")
 
@@ -62,7 +47,7 @@ def solve_sudoku(board, n=None, progress=None):
     # point reflects the puzzle's givens before the search begins.
     solver.record_progress(force=True)
 
-    # Step 5: Search
+    # Step 4: Search
     try:
         if solver.search():
             solved_board = empty_board(n)

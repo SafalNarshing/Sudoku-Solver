@@ -27,6 +27,23 @@ NUM_COLS = 324   # 81 * 4     (n=9 default, kept for backwards compatibility)
 # Core index function
 # ---------------------------------------------------------------------------
 
+def get_constraint_columns(i: int, j: int, v: int, n: int = 9) -> Tuple[int, int, int, int]:
+    """
+    Returns the 4 exact-cover column indices (cell, row, col, box) satisfied
+    by placing digit v at grid[i][j], computed directly from the index
+    formulas instead of scanning a materialized matrix row.
+
+    Column layout matches build_exact_cover_matrix exactly (see module docstring).
+    """
+    bs = box_size(n)
+    cell_col = i * n + j
+    row_col = n * n + i * n + v
+    col_col = 2 * n * n + j * n + v
+    b = (i // bs) * (n // bs) + (j // bs)
+    box_col = 3 * n * n + b * n + v
+    return cell_col, row_col, col_col, box_col
+
+
 def get_row_index(i: int, j: int, v: int, n: int = 9) -> int:
     """
     Returns the exact-cover matrix row index for placing digit v at grid[i][j].
