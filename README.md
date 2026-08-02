@@ -17,8 +17,9 @@ This project aims to serve as a learning tool to help users understand and analy
 6. [Database Schema](#database-schema)
 7. [Troubleshooting](#troubleshooting)  
 8. [Supported Operatorions](#supported-operations)  
-9. [Contributors](#contributors)  
-10. [To-Do List](#to-do-list)  
+9. [Citation](#citation)  
+10. [Contributors](#contributors)  
+11. [To-Do List](#to-do-list)  
 
 
 ## Screenshots
@@ -110,7 +111,10 @@ The Backtracking Algorithm is a recursive brute-force approach used to solve Sud
 ### <u> Heuristic Algorithm </u>
 The Heuristic Algorithm applies intelligent rule-based techniques to solve Sudoku more efficiently. Instead of brute-force searching, it uses constraint propagation, which eliminates impossible values early based on existing numbers in rows, columns, and boxes. Additionally, it implements Most Constrained Variable (MRV) Heuristic, prioritizing solving the cells with the fewest possible options first, and Least Constraining Value (LCV) Heuristic, selecting numbers that restrict future moves the least. Forward checking is also applied to dynamically track possibilities and prevent dead ends. This approach significantly improves solving speed compared to backtracking, making it ideal for difficult puzzles. However, while heuristic methods can solve most Sudoku puzzles quickly, they may require backtracking support for extremely challenging grids.
 
-By combining these two approaches, the Sudoku solver in this project allows for performance comparison, measuring execution times for both methods to determine which one is more efficient for a given puzzle.
+### <u> Dancing Links (DLX) Algorithm </u> <sup>*not part of the published research*</sup>
+The Dancing Links algorithm, introduced by Donald Knuth, solves Sudoku by modeling it as an exact cover problem: each row/column/box constraint must be satisfied exactly once. The puzzle is represented as a sparse toroidal doubly-linked matrix, where each node can be removed and restored in O(1) via the "dancing links" pointer-swapping technique, making the backtracking search over the exact cover matrix extremely fast. This algorithm was added later as an additional solver for comparison and is not one of the two algorithms (Backtracking and Heuristic) evaluated in the associated [research paper](#citation).
+
+By combining these approaches, the Sudoku solver in this project allows for performance comparison, measuring execution times for the methods to determine which one is more efficient for a given puzzle.
 
 
 ## Dependencies
@@ -228,6 +232,22 @@ If no solution is found, verify that the puzzle is valid and solvable.
 - [ ] Implement hints and undo functionality.
 - [ ] Add more algorithms for faster performance and better understanding of more sudoku solving algorithms.
 
+## Citation
+
+If you use this project in your research, please cite our paper:
+
+```bibtex
+@misc{bhattarai2025studysudokusolvingalgorithms,
+      title={A Study Of Sudoku Solving Algorithms: Backtracking and Heuristic}, 
+      author={Apekshya Bhattarai and Dinisha Uprety and Pooja Pathak and Safal Narshing Shrestha and Salina Narkarmi and Sanjog Sigdel},
+      year={2025},
+      eprint={2507.09708},
+      archivePrefix={arXiv},
+      primaryClass={cs.LO},
+      url={https://arxiv.org/abs/2507.09708}, 
+}
+```
+
 ## Contributors
 
 - Apekshya Bhattarai <br>
@@ -236,6 +256,6 @@ If no solution is found, verify that the puzzle is valid and solvable.
 - Safal Narshing Shrestha <br>
 - Dinisha Uprety <br>
 
-> Last updated by Safal Narshing Shrestha on March 25, 2025, 17:38. </br> Copyright © 2025 Apekshya Bhattarai, Salina Nakarmni, Pooja Pathak, Safal Narshing Shrestha, Dinisha Uprety. All rights reserved.
+> Last updated by Safal Narshing Shrestha on August 2, 2026. </br> Copyright © 2025 Apekshya Bhattarai, Salina Nakarmni, Pooja Pathak, Safal Narshing Shrestha, Dinisha Uprety. All rights reserved.
 
 ##

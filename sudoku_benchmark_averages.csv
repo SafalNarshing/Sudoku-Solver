@@ -1,6 +1,0 @@
-Difficulty,Clues,DLX Success Rate (%),DLX Avg Time - All (ms),DLX Avg Time - Solved Only (ms),Heuristic Success Rate (%),Heuristic Avg Time - All (ms),Heuristic Avg Time - Solved Only (ms),Backtracking Success Rate (%),Backtracking Avg Time - All (ms),Backtracking Avg Time - Solved Only (ms)
-Beginner,50,100.0,6.027,6.027,100.0,1.886,1.886,100.0,0.463,0.463
-Easy,40,100.0,3.299,3.299,100.0,1.139,1.139,100.0,2.09,2.09
-Medium,35,100.0,4.743,4.743,100.0,1.487,1.487,100.0,3.621,3.621
-Hard,27,100.0,3.861,3.861,100.0,3.508,3.508,95.0,257.89,166.159
-Extreme,20,100.0,4.004,4.004,100.0,9.688,9.688,95.0,226.327,132.967
